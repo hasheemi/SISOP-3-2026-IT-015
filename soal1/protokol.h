@@ -1,6 +1,8 @@
 #ifndef PROTOKOL_H
 #define PROTOKOL_H
 
+#include <stdio.h>
+#include <string.h>
 #include <time.h>
 
 // definisikan konstant
@@ -25,7 +27,24 @@ typedef struct {
   char content[BUFFER_SIZE];
 } Message;
 
-// Fungsi logging , masih definisi
-void write_log(const char* level, const char* content);
+// Fungsi logging 
+static inline void write_log(const char* level, const char* content) {
+  FILE* f = fopen(LOG_FILE, "a");
+  if (!f) return;
 
+  time_t now = time(NULL);
+  struct tm* t = localtime(&now);
+
+  fprintf(f, "[%04d-%02d-%02d %02d:%02d:%02d] [%s] [%s]\n",
+          t->tm_year + 1900,
+          t->tm_mon + 1,
+          t->tm_mday,
+          t->tm_hour,
+          t->tm_min,
+          t->tm_sec,
+          level,
+          content);
+
+  fclose(f);
+}
 #endif
